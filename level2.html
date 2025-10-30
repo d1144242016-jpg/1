@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>SDGs 性別平權-情境題</title>
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    background: url('6.jpg') no-repeat center center fixed;
+    background-size: cover;
+    overflow-x: hidden;
+}
+#header {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    font-size: 24px;
+    font-weight: bold;
+    color: white;
+    text-shadow: 1px 1px 2px black;
+    z-index: 1000;
+}
+#score {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    font-size: 20px;
+    color: white;
+    text-shadow: 1px 1px 2px black;
+    z-index: 1000;
+}
+.flower {
+    position: absolute;
+    width: 80px;
+    cursor: pointer;
+    z-index: 500;
+}
+.question-box {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 350px;
+    background: rgba(255,255,255,0.95);
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 8px #000;
+    display: none;
+    z-index: 1001;
+}
+.question-box h4 { 
+    text-align:center; 
+    margin-top: 0; 
+}
+.options, .targets {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 15px;
+}
+.option {
+    background: #4CAF50;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 5px;
+    cursor: grab;
+    margin: 5px;
+}
+.target {
+    width: 140px;
+    min-height: 60px;
+    border: 2px dashed #333;
+    border-radius: 5px;
+    background: rgba(255,255,255,0.7);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+}
+#result {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 400px;
+    transform: translate(-50%, -50%);
+    background: rgba(0,0,0,0.8);
+    color: white;
+    text-align: center;
+    padding: 20px;
+    border-radius: 10px;
+    z-index: 1002;
+}
+#result button {
+    margin-top: 15px;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+}
+#introOverlay {
+    position: fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background: rgba(0,0,0,0.8);
+    color: white;
+    display:flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding:20px;
+    text-align:left;
+    z-index: 2000;
+}
+#startBtn {
+    margin-top: 20px;
+    padding: 15px 30px;
+    font-size: 20px;
+    cursor: pointer;
+    background-color: #FF9800;
+    border: none;
+    border-radius: 10px;
+    color: white;
+}
+</style>
+</head>
+<body>
+
+<div id="introOverlay">
+    <h2>遊戲說明</h2>
+    <p>☆請點選畫面中的花朵，每朵花對應一個題組。</p>
+    <p>☆每個題組都有 2 個觀念，請將行為或語句拖進「性別平等 / 不平等」兩邊的框中。</p>
+    <p>☆兩個選項都放對答案區才算完成題目並增加答對題數。</p>
+    <p>☆結束後會得到對應的挑戰級別。</p>
+    <p>☆挑戰結果對應的級別：0-2 題為「再加油」、3-4 題為「進步中」、5-6 題為「平權達人」。</p>
+    <button id="startBtn">開始遊戲</button>
+</div>
+
+<div id="header">SDGs 性別平權-情境題</div>
+<div id="score">答對題數: <span id="correctCount">0</span>/6</div>
+
+<!-- 花朵 -->
+<img src="7.jpg" class="flower" id="flower0" data-index="0" style="display:none;">
+<img src="7.jpg" class="flower" id="flower1" data-index="1" style="display:none;">
+<img src="7.jpg" class="flower" id="flower2" data-index="2" style="display:none;">
+<img src="7.jpg" class="flower" id="flower3" data-index="3" style="display:none;">
+<img src="7.jpg" class="flower" id="flower4" data-index="4" style="display:none;">
+<img src="7.jpg" class="flower" id="flower5" data-index="5" style="display:none;">
+
+<!-- 題組 -->
+<div class="question-box" id="question0">
+    <h4>題目 1</h4>
+    <div class="options">
+        <div class="option" draggable="true" data-answer="0">尊重每個人的發言</div>
+        <div class="option" draggable="true" data-answer="1">忽略女生意見</div>
+    </div>
+    <div class="targets">
+        <div class="target" data-type="equal">性別平等</div>
+        <div class="target" data-type="unequal">不平等</div>
+    </div>
+</div>
+<div class="question-box" id="question1">
+    <h4>題目 2</h4>
+    <div class="options">
+        <div class="option" draggable="true" data-answer="0">男女同工同酬</div>
+        <div class="option" draggable="true" data-answer="1">只給男性加薪</div>
+    </div>
+    <div class="targets">
+        <div class="target" data-type="equal">性別平等</div>
+        <div class="target" data-type="unequal">不平等</div>
+    </div>
+</div>
+<div class="question-box" id="question2">
+    <h4>題目 3</h4>
+    <div class="options">
+        <div class="option" draggable="true" data-answer="0">鼓勵男女都參與</div>
+        <div class="option" draggable="true" data-answer="1">只讓男生玩</div>
+    </div>
+    <div class="targets">
+        <div class="target" data-type="equal">性別平等</div>
+        <div class="target" data-type="unequal">不平等</div>
+    </div>
+</div>
+<div class="question-box" id="question3">
+    <h4>題目 4</h4>
+    <div class="options">
+        <div class="option" draggable="true" data-answer="0">男女都有回答機會</div>
+        <div class="option" draggable="true" data-answer="1">只叫男生回答</div>
+    </div>
+    <div class="targets">
+        <div class="target" data-type="equal">性別平等</div>
+        <div class="target" data-type="unequal">不平等</div>
+    </div>
+</div>
+<div class="question-box" id="question4">
+    <h4>題目 5</h4>
+    <div class="options">
+        <div class="option" draggable="true" data-answer="0">重視女生意見</div>
+        <div class="option" draggable="true" data-answer="1">忽略女生意見</div>
+    </div>
+    <div class="targets">
+        <div class="target" data-type="equal">性別平等</div>
+        <div class="target" data-type="unequal">不平等</div>
+    </div>
+</div>
+<div class="question-box" id="question5">
+    <h4>題目 6</h4>
+    <div class="options">
+        <div class="option" draggable="true" data-answer="0">公平錄用男女</div>
+        <div class="option" draggable="true" data-answer="1">只錄男性</div>
+    </div>
+    <div class="targets">
+        <div class="target" data-type="equal">性別平等</div>
+        <div class="target" data-type="unequal">不平等</div>
+    </div>
+</div>
+
+<!-- 結果 -->
+<div id="result">
+    <p id="resultText"></p>
+    <button id="retryBtn" style="display:none;" onclick="location.reload()">再次挑戰</button>
+    <button id="certificateBtn" style="display:none;" onclick="location.href='level3.html'">下載學習證書</button>
+</div>
+
+<script>
+const introOverlay = document.getElementById('introOverlay');
+const startBtn = document.getElementById('startBtn');
+const flowers = document.querySelectorAll('.flower');
+const questions = document.querySelectorAll('.question-box');
+const scoreEl = document.getElementById('correctCount');
+const resultDiv = document.getElementById('result');
+const resultText = document.getElementById('resultText');
+const retryBtn = document.getElementById('retryBtn');
+const certificateBtn = document.getElementById('certificateBtn');
+
+let correctCount = 0;
+let answered = [false,false,false,false,false,false];
+
+// 開始遊戲
+startBtn.addEventListener('click', ()=>{
+    introOverlay.style.display = 'none';
+    const placedPositions = [];
+
+    flowers.forEach(flower => {
+        let overlap = true;
+        let left, top;
+        const width = 80; 
+        const height = 80; 
+        while(overlap){
+            left = Math.random()*(window.innerWidth - width);
+            top = Math.random()*(window.innerHeight/2 + window.innerHeight/4 - height);
+            overlap = placedPositions.some(pos=>{
+                return !(left + width < pos.left || left > pos.left + width || top + height < pos.top || top > pos.top + height);
+            });
+        }
+        placedPositions.push({left, top});
+        flower.style.left = left + 'px';
+        flower.style.top = top + 'px';
+        flower.style.display = 'block';
+    });
+});
+
+// 點擊花朵
+flowers.forEach(flower=>{
+    const index = parseInt(flower.dataset.index);
+    flower.addEventListener('click', ()=>{
+        questions[index].style.display = 'block';
+        flower.style.display='none';
+    });
+});
+
+// 拖曳事件
+const options = document.querySelectorAll('.option');
+options.forEach(option=>{
+    option.addEventListener('dragstart', e=>{
+        e.dataTransfer.setData('text', e.target.dataset.answer);
+        e.dataTransfer.setData('text-id', e.target.parentElement.parentElement.id);
+    });
+});
+
+const targets = document.querySelectorAll('.target');
+targets.forEach(target=>{
+    target.addEventListener('dragover', e=>e.preventDefault());
+    target.addEventListener('drop', e=>{
+        e.preventDefault();
+        const answer = e.dataTransfer.getData('text');
+        const qid = e.dataTransfer.getData('text-id');
+        const qIndex = parseInt(qid.replace('question',''));
+        const optionEl = document.querySelector(`#${qid} .option[data-answer='${answer}']`);
+        target.appendChild(optionEl);
+
+        // 判斷是否完成題目（兩個選項都放入目標框）
+        const allOptions = document.querySelectorAll(`#${qid} .option`);
+        const inTargets = Array.from(allOptions).every(opt=>opt.parentElement.classList.contains('target'));
+        if(inTargets){
+            // 判斷是否兩個選項都正確
+            const allCorrect = Array.from(allOptions).every(opt=>{
+                return (opt.dataset.answer==0 && opt.parentElement.dataset.type=='equal') ||
+                       (opt.dataset.answer==1 && opt.parentElement.dataset.type=='unequal');
+            });
+            if(allCorrect) correctCount++; // **兩個選項都正確才加一題**
+            answered[qIndex]=true;
+            scoreEl.textContent = correctCount;
+            questions[qIndex].style.display='none';
+            checkResult();
+        }
+    });
+});
+
+function checkResult(){
+    if(answered.every(a=>a)){
+        let levelText='';
+        if(correctCount<=2) levelText='再加油';
+        else if(correctCount<=4) levelText='進步中';
+        else levelText='平權達人';
+        resultText.textContent=`你的等級：${levelText}`;
+        resultDiv.style.display='block';
+        if(levelText=='平權達人'){
+            certificateBtn.style.display='inline-block';
+        } else {
+            retryBtn.style.display='inline-block';
+        }
+    }
+}
+</script>
+</body>
+</html>

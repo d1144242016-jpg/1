@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <title>SDGs 性別平權</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: url('3.jpg') no-repeat center center fixed;
+            background-size: cover;
+            overflow-x: hidden;
+        }
+        #header {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px black;
+            z-index: 1000;
+        }
+        #score {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            font-size: 20px;
+            color: white;
+            text-shadow: 1px 1px 2px black;
+            z-index: 1000;
+        }
+        .house {
+            position: absolute;
+            width: 80px;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+        #modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 400px;
+            transform: translate(-50%, -50%);
+            background: rgba(255,255,255,0.95);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px #000;
+            z-index: 1001;
+        }
+        #modal h3 {
+            margin-top: 0;
+        }
+        .answer-btn {
+            display: block;
+            margin: 10px 0;
+            padding: 10px;
+            width: 100%;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            background-color: #4CAF50;
+            color: white;
+            font-size: 16px;
+        }
+        #result {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 300px;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            z-index: 1002;
+        }
+        #result button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .balloon {
+            position: absolute;
+            cursor: default;
+            z-index: 500;
+            transition: transform 0.5s;
+        }
+    </style>
+</head>
+<body>
+    <audio id="bgMusic" autoplay loop>
+        <source src="background_music.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="header">SDGs 性別平權</div>
+    <div id="score">答對題數: <span id="correctCount">0</span>/10</div>
+
+    <!-- 茅草屋 -->
+    <img src="4.jpg" class="house" style="top:100px; left:100px;" data-index="0">
+    <img src="4.jpg" class="house" style="top:100px; left:250px;" data-index="1">
+    <img src="4.jpg" class="house" style="top:100px; left:400px;" data-index="2">
+    <img src="4.jpg" class="house" style="top:250px; left:150px;" data-index="3">
+    <img src="4.jpg" class="house" style="top:250px; left:300px;" data-index="4">
+    <img src="4.jpg" class="house" style="top:250px; left:450px;" data-index="5">
+    <img src="4.jpg" class="house" style="top:400px; left:100px;" data-index="6">
+    <img src="4.jpg" class="house" style="top:400px; left:250px;" data-index="7">
+    <img src="4.jpg" class="house" style="top:400px; left:400px;" data-index="8">
+    <img src="4.jpg" class="house" style="top:400px; left:550px;" data-index="9">
+
+    <!-- 題目彈窗 -->
+    <div id="modal">
+        <h3 id="questionText">題目</h3>
+        <button class="answer-btn" data-answer="0">答案 A</button>
+        <button class="answer-btn" data-answer="1">答案 B</button>
+        <button class="answer-btn" data-answer="2">答案 C</button>
+        <button class="answer-btn" data-answer="3">答案 D</button>
+        <button id="closeModal" style="margin-top:10px;">關閉</button>
+    </div>
+
+    <!-- 結果顯示 -->
+    <div id="result">
+        <p id="resultText"></p>
+        <button id="retryBtn" style="display:none;" onclick="location.reload()">重新挑戰</button>
+        <button id="nextBtn" style="display:none;" onclick="location.href='level2.html'">前往下一關</button>
+    </div>
+
+    <script>
+        // 隨機熱氣球位置與大小
+        function randomBalloons() {
+            const balloons = document.querySelectorAll('.balloon');
+            balloons.forEach(balloon => {
+                const scale = Math.random() < 0.5 ? 1.2 : 1.5;
+                const left = Math.random() * (window.innerWidth - 100);
+                const top = Math.random() * (window.innerHeight / 2 - 100);
+                balloon.style.left = left + 'px';
+                balloon.style.top = top + 'px';
+                balloon.style.transform = `scale(${scale})`;
+            });
+        }
+        randomBalloons();
+
+        // 題目設定
+        const questions = [
+            {q:"問題1：性別平等是什麼？",options:["男性優先","女性優先","機會均等","無所謂"],answer:2},
+            {q:"問題2：以下哪個行為有助於性別平等？",options:["歧視女性","平等對待工作同事","只給男性加薪","忽略女性意見"],answer:1},
+            {q:"問題3：SDGs目標中與性別平等相關的是？",options:["目標1","目標5","目標10","目標12"],answer:1},
+            {q:"問題4：性別刻板印象是什麼？",options:["正確行為標準","基於性別的偏見","科學事實","時尚潮流"],answer:1},
+            {q:"問題5：女性在工作中應該？",options:["有平等機會","只能做助理","只能在家工作","比男性差"],answer:0},
+            {q:"問題6：男性和女性在教育機會上應？",options:["有差別","平等","女性優先","男性優先"],answer:1},
+            {q:"問題7：性別平等有助於？",options:["經濟發展","阻礙社會進步","增加歧視","沒有影響"],answer:0},
+            {q:"問題8：什麼是職場性騷擾？",options:["鼓勵合作","不適當言語或行為","獎勳員工","加薪制度"],answer:1},
+            {q:"問題9：性別平等教育應該？",options:["只教女生","只教男生","男女皆教","不教"],answer:2},
+            {q:"問題10：支持性別平等的行動？",options:["提供同工同酬","忽略女性意見","歧視男性","限制女性受教育"],answer:0}
+        ];
+
+        // 遊戲狀態
+        let correctCount = 0;
+        let answered = new Array(questions.length).fill(false);
+        let currentIndex = null;
+
+        const modal = document.getElementById('modal');
+        const questionText = document.getElementById('questionText');
+        const answerBtns = document.querySelectorAll('.answer-btn');
+        const scoreEl = document.getElementById('correctCount');
+        const resultDiv = document.getElementById('result');
+        const resultText = document.getElementById('resultText');
+        const retryBtn = document.getElementById('retryBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const closeModal = document.getElementById('closeModal');
+
+        // 點擊房子
+        document.querySelectorAll('.house').forEach(house => {
+            house.addEventListener('click', () => {
+                currentIndex = parseInt(house.dataset.index);
+                if(answered[currentIndex]) return;
+                showQuestion(currentIndex);
+            });
+        });
+
+        function showQuestion(index) {
+            questionText.textContent = questions[index].q;
+            answerBtns.forEach((btn, i) => {
+                btn.textContent = questions[index].options[i];
+            });
+            modal.style.display = 'block';
+        }
+
+        answerBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const selected = parseInt(btn.dataset.answer);
+                if(selected === questions[currentIndex].answer) {
+                    correctCount++;
+                    scoreEl.textContent = correctCount;
+                }
+                answered[currentIndex] = true;
+                // 隱藏已回答的房子
+                const house = document.querySelector(`.house[data-index="${currentIndex}"]`);
+                house.style.display = 'none';
+                modal.style.display = 'none';
+                checkPass();
+            });
+        });
+
+        closeModal.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+
+        function checkPass() {
+            // 必須做完所有題目才顯示結果
+            if(answered.every(a => a)) {
+                if(correctCount >= 8){
+                    resultText.textContent = `恭喜！你答對 ${correctCount} 題，可以前往下一關！`;
+                    nextBtn.style.display = 'inline-block';
+                    retryBtn.style.display = 'none';
+                } else {
+                    resultText.textContent = `你答對 ${correctCount} 題，未達標準，請重新挑戰。`;
+                    retryBtn.style.display = 'inline-block';
+                    nextBtn.style.display = 'none';
+                }
+                resultDiv.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>

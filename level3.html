@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>SDGs 性別平權小達人 證書</title>
+<style>
+body {
+    margin:0;
+    padding:0;
+    font-family: "微軟正黑體", Arial, sans-serif;
+    background: #f7f0e6;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+#certificate {
+    width: 800px;
+    height: 600px;
+    padding: 40px;
+    border: 10px solid #4CAF50;
+    background: white;
+    text-align: center;
+    position: relative;
+    box-sizing: border-box;
+}
+#certificate h1 {
+    font-size: 36px;
+    margin-bottom: 10px;
+    color: #4CAF50;
+}
+#certificate h2 {
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+#certificate h3 {
+    font-size: 24px;
+    margin-bottom: 20px;
+    color: #333;
+}
+#certificate p {
+    font-size: 22px;
+}
+#nameInput {
+    font-size: 20px;
+    padding: 5px;
+    width: 250px;
+    margin-top: 20px;
+}
+#printBtn {
+    margin-top: 30px;
+    font-size: 20px;
+    padding: 10px 20px;
+    background-color: #FF9800;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+}
+@media print {
+    #nameInput, #printBtn {
+        display: none;
+    }
+}
+</style>
+</head>
+<body>
+
+<div id="certificate">
+    <h1>SDGs 性別平權小達人</h1>
+    <h2>平權達人</h2>
+    <p>頒發給</p>
+    <h3 id="displayName">__________</h3>
+    <p>以表彰您對性別平等知識的學習與成就！</p>
+    <input type="text" id="nameInput" placeholder="請輸入姓名">
+    <br>
+    <button id="printBtn">下載 / 列印證書</button>
+</div>
+
+<script>
+const nameInput = document.getElementById('nameInput');
+const displayName = document.getElementById('displayName');
+const printBtn = document.getElementById('printBtn');
+
+nameInput.addEventListener('input', ()=>{
+    displayName.textContent = nameInput.value || "__________";
+});
+
+printBtn.addEventListener('click', ()=>{
+    // 確保列印時顯示最新姓名
+    displayName.textContent = nameInput.value || "__________";
+    window.print();
+});
+</script>
+
+</body>
+</html>
